@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -16,7 +15,7 @@
     display: flex; flex-direction: column;
   }
   #top {
-    padding: 6px 10px; padding-top: max(6px, env(safe-area-inset-top));
+    padding: 6px 10px; padding-left: 86px; padding-top: max(6px, env(safe-area-inset-top));
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
     background: #221a13; border-bottom: 1px solid #3a2c1e;
     flex-shrink: 0;
@@ -68,7 +67,6 @@
     #sidePanel { display: flex; }
   }
 
-  /* Крупные нижние кнопки */
   #bottom {
     padding: 10px 8px max(14px, env(safe-area-inset-bottom));
     display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
@@ -86,12 +84,10 @@
     display: flex; align-items: center; justify-content: center;
   }
 
-  /* На низких экранах только прячем статус, кнопки не трогаем */
   @media (max-height: 520px) {
     #status { display: none; }
   }
 
-  /* Модалки */
   .modal {
     position: fixed; inset: 0; z-index: 50;
     background: rgba(10, 7, 4, 0.86);
@@ -157,6 +153,25 @@
 </head>
 <body>
 
+<a href="../" style="
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 10px;
+  z-index: 99999;
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 10px;
+  background: rgba(34, 26, 19, 0.92);
+  border: 1.5px solid #ffb347;
+  border-radius: 10px;
+  color: #ffb347;
+  font-family: system-ui, sans-serif;
+  font-size: 12px; font-weight: 800;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  user-select: none;
+  box-shadow: 0 0 10px rgba(255, 179, 71, 0.3);
+">← Меню</a>
+
 <div id="top">
   <div id="title">🍊 ЧЕБУРАШКИ</div>
   <div style="display:flex;gap:6px">
@@ -191,7 +206,6 @@
 <div id="toast"></div>
 <canvas id="confettiCanvas"></canvas>
 
-<!-- Правила -->
 <div class="modal hidden" id="rulesModal">
   <div class="card">
     <h2>📖 Как играть</h2>
@@ -209,7 +223,6 @@
   </div>
 </div>
 
-<!-- Скины -->
 <div class="modal hidden" id="skinModal">
   <div class="card">
     <h2>🎨 Скин шашек</h2>
@@ -218,7 +231,6 @@
   </div>
 </div>
 
-<!-- Статистика -->
 <div class="modal hidden" id="statsModal">
   <div class="card">
     <h2>📊 Статистика</h2>
@@ -234,7 +246,6 @@
   </div>
 </div>
 
-<!-- Результат -->
 <div class="modal hidden" id="resultModal">
   <div class="card">
     <h2 id="resTitle">Победа!</h2>
@@ -265,7 +276,6 @@
     } catch(e){}
   }
 
-  // ===== Звук =====
   let audioCtx = null, muted = false;
   function initAudio() {
     if (audioCtx) return;
@@ -293,7 +303,6 @@
     else if (kind === 'undo') play(380, 0.08, 'sine', 0.04);
   }
 
-  // ===== Скины =====
   const SKINS = [
     { id: 'cheb', name: 'Чебурашки', lightEmoji: '🐹', darkEmoji: '🐊',
       lightColor: '#ffd166', lightEdge: '#8a5a00', darkColor: '#3a2c1e', darkEdge: '#0a0500' },
@@ -316,7 +325,6 @@
     }
   } catch(e){}
 
-  // ===== Статистика =====
   let stats = { wins: 0, losses: 0, streak: 0, best: 0, achievements: {} };
   try {
     const saved = localStorage.getItem('checkers_stats');
@@ -354,7 +362,6 @@
     }
   }
 
-  // ===== Логика шашек =====
   let board = [];
   let turn = 1;
   let selected = null;
@@ -417,46 +424,58 @@
     return moves;
   }
 
+  // ИСПРАВЛЕНО: дамка летит через пустые клетки и бьёт врага на любой дистанции
   function getCapturesForPiece(r, c, boardState = board, allowBack = backCapture) {
     const p = boardState[r][c];
     if (p === 0) return [];
     const side = p > 0 ? 1 : -1;
     const king = isKing(p);
+
     let dirs;
-    if (king) dirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
-    else {
+    if (king) {
+      dirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+    } else {
       const forward = side > 0 ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]];
       const backward = side > 0 ? [[1,-1],[1,1]] : [[-1,-1],[-1,1]];
       dirs = allowBack ? [...forward, ...backward] : forward;
     }
+
     const caps = [];
+
     for (const [dr, dc] of dirs) {
-      const jr = r + dr, jc = c + dc;
-      if (!inBounds(jr, jc)) continue;
-      const pj = boardState[jr][jc];
-      if (!pj || !isOppSide(pj, side)) continue;
       if (king) {
-        let lr = jr + dr, lc = jc + dc;
-        if (inBounds(lr, lc) && boardState[lr][lc] === 0) {
-          let kr = jr, kc = jc;
-          let chain = [];
-          while (inBounds(kr, kc)) {
-            const pk = boardState[kr][kc];
-            if (pk && isOppSide(pk, side)) { chain.push({ r: kr, c: kc }); kr += dr; kc += dc; }
-            else break;
-          }
-          if (chain.length >= 2 && inBounds(kr, kc) && boardState[kr][kc] === 0) {
-            caps.push({ from: { r, c }, to: { r: kr, c: kc }, capture: chain[0], captures: chain, turkish: true });
-          }
-          while (inBounds(lr, lc) && boardState[lr][lc] === 0) {
-            caps.push({ from: { r, c }, to: { r: lr, c: lc }, capture: { r: jr, c: jc }, captures: [{ r: jr, c: jc }] });
-            lr += dr; lc += dc;
+        let nr = r + dr, nc = c + dc;
+        while (inBounds(nr, nc) && boardState[nr][nc] === 0) {
+          nr += dr; nc += dc;
+        }
+        if (inBounds(nr, nc)) {
+          const pj = boardState[nr][nc];
+          if (pj && isOppSide(pj, side)) {
+            let lr = nr + dr, lc = nc + dc;
+            while (inBounds(lr, lc) && boardState[lr][lc] === 0) {
+              caps.push({
+                from: { r, c },
+                to: { r: lr, c: lc },
+                capture: { r: nr, c: nc },
+                captures: [{ r: nr, c: nc }]
+              });
+              lr += dr; lc += dc;
+            }
           }
         }
       } else {
+        const jr = r + dr, jc = c + dc;
+        if (!inBounds(jr, jc)) continue;
+        const pj = boardState[jr][jc];
+        if (!pj || !isOppSide(pj, side)) continue;
         const lr = jr + dr, lc = jc + dc;
         if (inBounds(lr, lc) && boardState[lr][lc] === 0) {
-          caps.push({ from: { r, c }, to: { r: lr, c: lc }, capture: { r: jr, c: jc }, captures: [{ r: jr, c: jc }] });
+          caps.push({
+            from: { r, c },
+            to: { r: lr, c: lc },
+            capture: { r: jr, c: jc },
+            captures: [{ r: jr, c: jc }]
+          });
         }
       }
     }
@@ -507,7 +526,6 @@
     return { board: nb, promoted };
   }
 
-  // ===== ИИ =====
   function evaluateBoard(b, side) {
     let score = 0;
     for (let r = 0; r < 8; r++) {
@@ -551,7 +569,7 @@
         const { board: nb, promoted } = applyMoveOnBoard(b, move);
         let score = minimax(nb, -side, d - 1, -Infinity, Infinity);
         if (promoted) score += side === -1 ? 40 : -40;
-        if (move.capture || move.turkish) score += side === -1 ? 25 : -25;
+        if (move.capture) score += side === -1 ? 25 : -25;
         if (side === -1) { if (score > bestScore) { bestScore = score; bestThisDepth = move; } }
         else { if (score < bestScore) { bestScore = score; bestThisDepth = move; } }
       }
@@ -587,7 +605,6 @@
     }
   }
 
-  // ===== CANVAS =====
   const cv = document.getElementById('cv');
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, cellSize = 0, DPR = 1;
@@ -648,7 +665,7 @@
       ctx.shadowBlur = 0;
       for (const m of validMoves) {
         const tx = m.to.c * cellSize, ty = m.to.r * cellSize;
-        const isCap = m.capture || m.turkish;
+        const isCap = !!m.capture;
         ctx.fillStyle = isCap ? 'rgba(255,80,80,0.4)' : 'rgba(100,220,100,0.4)';
         ctx.beginPath(); ctx.arc(tx + cellSize / 2, ty + cellSize / 2, cellSize * 0.22, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = isCap ? '#ff5555' : '#55cc55'; ctx.lineWidth = 2; ctx.stroke();
@@ -725,7 +742,6 @@
     ctx.restore();
   }
 
-  // ===== Ввод =====
   cv.addEventListener('pointerdown', e => {
     if (gameOver || animating || turn !== 1) return;
     initAudio();
@@ -778,7 +794,7 @@
     const capturesCount = (move.captures ? move.captures.length : (move.capture ? 1 : 0));
     currentChainCount += capturesCount;
     let nextCaps = [];
-    if (move.capture || move.turkish) nextCaps = getCapturesForPiece(move.to.r, move.to.c, nb);
+    if (move.capture) nextCaps = getCapturesForPiece(move.to.r, move.to.c, nb);
     anim = {
       from: move.from, to: move.to, progress: 0,
       piece: nb[move.to.r][move.to.c],
@@ -786,10 +802,10 @@
       onDone: () => {
         board = nb; anim = null;
         lastMove = { from: move.from, to: move.to };
-        if (move.capture || move.turkish) { sfx('capture'); movesSinceCapture = 0; kingMovesSinceCapture = 0; }
+        if (move.capture) { sfx('capture'); movesSinceCapture = 0; kingMovesSinceCapture = 0; }
         else { movesSinceCapture++; if (isKing(piece)) kingMovesSinceCapture++; }
         if (promoted) { sfx('king'); showToast('👑 Дамка!'); haptic('success'); } else haptic('light');
-        if (move.capture || move.turkish) {
+        if (move.capture) {
           if (nextCaps.length > 0) {
             turn = 1; selected = { r: move.to.r, c: move.to.c }; validMoves = nextCaps;
             animating = false; updateStatus(); draw(); showToast('Продолжай взятие!'); return;
@@ -828,7 +844,7 @@
     const piece = board[move.from.r][move.from.c];
     const { board: nb, promoted } = applyMoveOnBoard(board, move);
     let nextCaps = [];
-    if (move.capture || move.turkish) nextCaps = getCapturesForPiece(move.to.r, move.to.c, nb);
+    if (move.capture) nextCaps = getCapturesForPiece(move.to.r, move.to.c, nb);
     anim = {
       from: move.from, to: move.to, progress: 0,
       piece: nb[move.to.r][move.to.c],
@@ -836,10 +852,10 @@
       onDone: () => {
         board = nb; anim = null;
         lastMove = { from: move.from, to: move.to };
-        if (move.capture || move.turkish) { sfx('capture'); movesSinceCapture = 0; kingMovesSinceCapture = 0; }
+        if (move.capture) { sfx('capture'); movesSinceCapture = 0; kingMovesSinceCapture = 0; }
         else movesSinceCapture++;
         if (promoted) sfx('king');
-        if (move.capture || move.turkish) {
+        if (move.capture) {
           if (nextCaps.length > 0) {
             setTimeout(() => {
               let bestCap = nextCaps[0];
@@ -939,7 +955,6 @@
     else el.innerHTML = 'Ход: <b>Гена думает…</b> 🐊';
   }
 
-  // ===== Конфетти =====
   const confettiCv = document.getElementById('confettiCanvas');
   const confettiCtx = confettiCv.getContext('2d');
   let confettiParticles = [];
@@ -972,7 +987,6 @@
     else { confettiCtx.clearRect(0, 0, confettiCv.width, confettiCv.height); confettiRAF = null; }
   }
 
-  // ===== Управление =====
   function newGame() {
     initBoard();
     turn = 1; selected = null; validMoves = [];

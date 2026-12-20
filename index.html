@@ -2,333 +2,127 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Побег от Чебурашки</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Мини-игры</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    min-height: 100%; width: 100%;
+    background: #0d0d1a; color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    user-select: none; touch-action: manipulation;
+  }
   body {
-    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 10px;
-    background: #1a1a2e; color: #eee; font-family: system-ui, sans-serif;
-    user-select: none; touch-action: none; overflow: hidden;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 16px;
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    overflow-y: auto;
   }
-  h1 { margin: 0; font-size: 20px; letter-spacing: 1px; color: #ffa500; }
-  #hud { display: flex; gap: 20px; font-size: 15px; }
-  #hud b { color: #ffa500; }
-  canvas {
-    background: #0f0f1e; border: 2px solid #333; border-radius: 10px;
-    max-width: 94vw; max-height: 68vh; cursor: crosshair;
-    box-shadow: 0 0 30px rgba(255,165,0,0.15);
+  .logo {
+    font-size: 13px; letter-spacing: 3px; color: #5a6a8a;
+    margin-bottom: 6px; font-weight: 700;
   }
-  #hint { font-size: 13px; color: #888; text-align: center; padding: 0 10px; }
-  button {
-    background: #ffa500; color: #1a1a2e; border: none; border-radius: 6px;
-    padding: 10px 20px; font-size: 15px; font-weight: bold; cursor: pointer;
+  h1 {
+    font-size: clamp(26px, 8vw, 34px); font-weight: 900; letter-spacing: 1px;
+    margin-bottom: 26px; text-align: center;
+    background: linear-gradient(90deg, #00f0ff, #7c3aed, #ff3cac);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.25));
   }
-  button:active { transform: scale(0.96); }
+  .games {
+    display: flex; flex-direction: column; gap: 14px;
+    width: 100%; max-width: 380px;
+  }
+  .gameCard {
+    display: flex; align-items: center; gap: 16px;
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #171732, #1c1c3d);
+    border: 1.5px solid #30306a;
+    border-radius: 18px;
+    color: #fff; text-decoration: none;
+    transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+    cursor: pointer;
+  }
+  .gameCard:active {
+    transform: scale(0.97);
+    border-color: #00f0ff;
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.25);
+  }
+  .gameCard .emoji {
+    font-size: 40px; line-height: 1; flex-shrink: 0;
+    width: 60px; height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.05);
+    border-radius: 14px;
+  }
+  .gameCard .info { flex: 1; min-width: 0; }
+  .gameCard .name {
+    font-size: 17px; font-weight: 900; margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+  .gameCard .desc {
+    font-size: 12px; color: #93a1c4; line-height: 1.4;
+  }
+  .gameCard .arrow {
+    font-size: 20px; color: #4a5a80; flex-shrink: 0;
+  }
+  .hint {
+    margin-top: 26px; font-size: 12px; color: #4e5c7a;
+    text-align: center; line-height: 1.5; max-width: 320px;
+  }
 </style>
 </head>
 <body>
-  <h1>🍊 ПОБЕГ ОТ ЧЕБУРАШКИ</h1>
-  <div id="hud">
-    <span>Счёт: <b id="score">0</b></span>
-    <span>Время: <b id="time">0.0</b>с</span>
+  <div class="logo">TG MINI APPS</div>
+  <h1>🎮 Мини-игры</h1>
+
+  <div class="games">
+    <a class="gameCard" href="./cheburashka/">
+      <div class="emoji">🍊</div>
+      <div class="info">
+        <div class="name">Побег от Чебурашки</div>
+        <div class="desc">Убегай от Чебурашки и собирай апельсины</div>
+      </div>
+      <div class="arrow">›</div>
+    </a>
+
+    <a class="gameCard" href="./checkers/">
+      <div class="emoji">🐹</div>
+      <div class="info">
+        <div class="name">Чебурашки — Шашки</div>
+        <div class="desc">Русские и международные шашки против ИИ</div>
+      </div>
+      <div class="arrow">›</div>
+    </a>
+
+    <a class="gameCard" href="./neon/">
+      <div class="emoji">⚡</div>
+      <div class="info">
+        <div class="name">NEON SHOT</div>
+        <div class="desc">3D-шутер от первого лица · волны · боссы</div>
+      </div>
+      <div class="arrow">›</div>
+    </a>
   </div>
-  <canvas id="cv" width="500" height="500"></canvas>
-  <div id="hint">🖱 Мышь / палец — беги туда · ⌨ WASD / стрелки — тоже работают</div>
-  <button id="restart">Заново</button>
 
-<script>
-(() => {
-  const cv = document.getElementById('cv');
-  const ctx = cv.getContext('2d');
-  const W = cv.width, H = cv.height;
-  const scoreEl = document.getElementById('score');
-  const timeEl = document.getElementById('time');
+  <div class="hint">Игры работают офлайн · прогресс и рекорды сохраняются в Telegram</div>
 
-  const PLAYER_SPEED = 230;   // px/сек
-  const CHEB_START = 145;
-  const CHEB_MAX = 265;
-  const CHEB_ACCEL = 4;       // ускорение Чебурашки px/сек²
-  const DISTRACT_TIME = 1.6;  // сек отвлечения на апельсин
-
-  let player, cheb, oranges, score, elapsed, gameOver;
-  let chebSpeed, distractTimer, target, keys, lastT, shake;
-
-  function rand(min, max) { return min + Math.random() * (max - min); }
-
-  function spawnOrange() {
-    for (let tries = 0; tries < 40; tries++) {
-      const x = rand(30, W - 30), y = rand(30, H - 30);
-      if (Math.hypot(x - cheb.x, y - cheb.y) < 90) continue;
-      if (Math.hypot(x - player.x, y - player.y) < 40) continue;
-      if (oranges.some(o => Math.hypot(o.x - x, o.y - y) < 40)) continue;
-      oranges.push({ x, y, r: 9, bob: Math.random() * 6 });
-      return;
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor && tg.setHeaderColor('#0d0d1a');
+        tg.setBackgroundColor && tg.setBackgroundColor('#0d0d1a');
+        tg.disableVerticalSwipes && tg.disableVerticalSwipes();
+      } catch(e){}
     }
-  }
-
-  function reset() {
-    player = { x: W / 2, y: H / 2, r: 11, ang: 0 };
-    cheb   = { x: 70, y: 70, r: 19 };
-    oranges = [];
-    score = 0; elapsed = 0; gameOver = false;
-    chebSpeed = CHEB_START;
-    distractTimer = 0;
-    target = null; keys = {};
-    lastT = performance.now(); shake = 0;
-    for (let i = 0; i < 6; i++) spawnOrange();
-    scoreEl.textContent = '0';
-    timeEl.textContent = '0.0';
-  }
-
-  // ------- Ввод -------
-  function pointerPos(e) {
-    const rect = cv.getBoundingClientRect();
-    const t = e.touches ? e.touches[0] : e;
-    return {
-      x: (t.clientX - rect.left) * (W / rect.width),
-      y: (t.clientY - rect.top)  * (H / rect.height)
-    };
-  }
-  cv.addEventListener('mousemove', e => { target = pointerPos(e); });
-  cv.addEventListener('mouseleave', () => { target = null; });
-  cv.addEventListener('touchstart', e => { target = pointerPos(e); e.preventDefault(); }, {passive:false});
-  cv.addEventListener('touchmove',  e => { target = pointerPos(e); e.preventDefault(); }, {passive:false});
-  cv.addEventListener('touchend',   () => { target = null; });
-
-  document.addEventListener('keydown', e => {
-    const k = e.key.toLowerCase();
-    keys[k] = true;
-    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
-  });
-  document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-  document.getElementById('restart').addEventListener('click', reset);
-
-  // ------- Логика -------
-  function update(dt) {
-    if (gameOver) { shake *= 0.9; return; }
-    elapsed += dt;
-
-    // --- движение игрока ---
-    let dx = 0, dy = 0;
-    if (target) {
-      const tdx = target.x - player.x, tdy = target.y - player.y;
-      const d = Math.hypot(tdx, tdy);
-      if (d > 3) { dx = tdx / d; dy = tdy / d; }
-    } else {
-      if (keys['w'] || keys['arrowup'])    dy -= 1;
-      if (keys['s'] || keys['arrowdown'])  dy += 1;
-      if (keys['a'] || keys['arrowleft'])  dx -= 1;
-      if (keys['d'] || keys['arrowright']) dx += 1;
-      const d = Math.hypot(dx, dy);
-      if (d > 0) { dx /= d; dy /= d; }
-    }
-    player.x += dx * PLAYER_SPEED * dt;
-    player.y += dy * PLAYER_SPEED * dt;
-    if (dx || dy) player.ang = Math.atan2(dy, dx);
-    player.x = Math.max(player.r, Math.min(W - player.r, player.x));
-    player.y = Math.max(player.r, Math.min(H - player.r, player.y));
-
-    // --- Чебурашка ---
-    if (distractTimer > 0) {
-      distractTimer -= dt;
-    } else {
-      const cdx = player.x - cheb.x, cdy = player.y - cheb.y;
-      const cd = Math.hypot(cdx, cdy) || 1;
-      cheb.x += (cdx / cd) * chebSpeed * dt;
-      cheb.y += (cdy / cd) * chebSpeed * dt;
-      chebSpeed = Math.min(chebSpeed + CHEB_ACCEL * dt, CHEB_MAX);
-    }
-    cheb.x = Math.max(cheb.r, Math.min(W - cheb.r, cheb.x));
-    cheb.y = Math.max(cheb.r, Math.min(H - cheb.r, cheb.y));
-
-    // --- столкновение ---
-    if (Math.hypot(player.x - cheb.x, player.y - cheb.y) < player.r + cheb.r - 5) {
-      gameOver = true;
-      shake = 14;
-    }
-
-    // --- апельсины ---
-    for (let i = oranges.length - 1; i >= 0; i--) {
-      const o = oranges[i];
-      o.bob += dt * 4;
-      if (Math.hypot(player.x - o.x, player.y - o.y) < player.r + o.r + 2) {
-        oranges.splice(i, 1);
-        score += 10;
-        distractTimer = DISTRACT_TIME;
-        spawnOrange();
-      }
-    }
-
-    scoreEl.textContent = score;
-    timeEl.textContent = elapsed.toFixed(1);
-  }
-
-  // ------- Рисование -------
-  function drawGrid() {
-    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < W; i += 40) {
-      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
-    }
-  }
-
-  function drawOrange(o) {
-    const y = o.y + Math.sin(o.bob) * 2;
-    // тень
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.beginPath(); ctx.ellipse(o.x, o.y + 8, o.r * 0.9, 3, 0, 0, Math.PI * 2); ctx.fill();
-    // плод
-    ctx.fillStyle = '#ff8c1a';
-    ctx.beginPath(); ctx.arc(o.x, y, o.r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffb347';
-    ctx.beginPath(); ctx.arc(o.x - o.r*0.3, y - o.r*0.3, o.r*0.4, 0, Math.PI * 2); ctx.fill();
-    // листик
-    ctx.fillStyle = '#4CAF50';
-    ctx.beginPath(); ctx.ellipse(o.x + 3, y - o.r, 4, 2, -0.6, 0, Math.PI * 2); ctx.fill();
-  }
-
-  function drawPlayer() {
-    // тень
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(player.x, player.y + player.r*0.7, player.r*0.9, 3.5, 0, 0, Math.PI*2); ctx.fill();
-    // тело
-    ctx.fillStyle = '#4ea8ff';
-    ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#1e6fc4'; ctx.lineWidth = 2; ctx.stroke();
-    // глаза по направлению
-    const ex = Math.cos(player.ang) * 4;
-    const ey = Math.sin(player.ang) * 4;
-    const px = -Math.sin(player.ang) * 3.5;
-    const py =  Math.cos(player.ang) * 3.5;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(player.x + ex + px, player.y + ey + py, 2.3, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(player.x + ex - px, player.y + ey - py, 2.3, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#000';
-    ctx.beginPath(); ctx.arc(player.x + ex*1.3 + px, player.y + ey*1.3 + py, 1.1, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(player.x + ex*1.3 - px, player.y + ey*1.3 - py, 1.1, 0, Math.PI*2); ctx.fill();
-  }
-
-  function drawCheb() {
-    const bob = Math.sin(elapsed * 12) * 1.5;
-    const cy = cheb.y + bob;
-
-    // тень
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.beginPath(); ctx.ellipse(cheb.x, cheb.y + cheb.r*0.8, cheb.r*0.95, 4, 0, 0, Math.PI*2); ctx.fill();
-
-    // уши (большие круглые) — позади тела
-    ctx.fillStyle = '#6b4423';
-    ctx.strokeStyle = '#4a2e17'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cheb.x - cheb.r*0.75, cy - cheb.r*0.75, cheb.r*0.55, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(cheb.x + cheb.r*0.75, cy - cheb.r*0.75, cheb.r*0.55, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    // внутреннее ухо
-    ctx.fillStyle = '#a97142';
-    ctx.beginPath(); ctx.arc(cheb.x - cheb.r*0.75, cy - cheb.r*0.75, cheb.r*0.3, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cheb.x + cheb.r*0.75, cy - cheb.r*0.75, cheb.r*0.3, 0, Math.PI*2); ctx.fill();
-
-    // тело
-    ctx.fillStyle = '#8b5a2b';
-    ctx.strokeStyle = '#4a2e17'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(cheb.x, cy, cheb.r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-
-    // морда (светлое пятно)
-    ctx.fillStyle = '#d4a574';
-    ctx.beginPath(); ctx.arc(cheb.x, cy + cheb.r*0.15, cheb.r*0.55, 0, Math.PI*2); ctx.fill();
-
-    // глаза
-    const lookX = Math.atan2(player.x - cheb.x, player.y - cheb.y);
-    const lx = Math.cos(lookX) * 2;
-    const ly = Math.sin(lookX) * 2;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(cheb.x - 6, cy - 4, 4.5, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cheb.x + 6, cy - 4, 4.5, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#000';
-    if (distractTimer > 0) {
-      // зажмурился от удовольствия
-      ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(cheb.x-9, cy-4); ctx.lineTo(cheb.x-3, cy-4); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cheb.x+3, cy-4); ctx.lineTo(cheb.x+9, cy-4); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.arc(cheb.x - 6 + lx, cy - 4 + ly, 2.2, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cheb.x + 6 + lx, cy - 4 + ly, 2.2, 0, Math.PI*2); ctx.fill();
-    }
-
-    // нос
-    ctx.fillStyle = '#3d2410';
-    ctx.beginPath(); ctx.arc(cheb.x, cy + 3, 2.2, 0, Math.PI*2); ctx.fill();
-
-    // рот
-    ctx.strokeStyle = '#3d2410'; ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    if (distractTimer > 0) {
-      // жуёт
-      ctx.arc(cheb.x, cy + 9, 4, 0, Math.PI);
-    } else {
-      ctx.arc(cheb.x, cy + 7, 3, 0.15*Math.PI, 0.85*Math.PI);
-    }
-    ctx.stroke();
-
-    // "ням-ням" при отвлечении
-    if (distractTimer > 0) {
-      ctx.fillStyle = 'rgba(255,165,0,' + Math.min(1, distractTimer) + ')';
-      ctx.font = 'bold 14px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText('ням-ням!', cheb.x, cy - cheb.r - 14);
-    }
-  }
-
-  function draw() {
-    // фон
-    ctx.fillStyle = '#0f0f1e';
-    ctx.fillRect(0, 0, W, H);
-    drawGrid();
-
-    // тряска при смерти
-    if (shake > 0.5) {
-      ctx.save();
-      ctx.translate(rand(-shake, shake), rand(-shake, shake));
-    }
-
-    oranges.forEach(drawOrange);
-    drawPlayer();
-    drawCheb();
-
-    if (shake > 0.5) ctx.restore();
-
-    if (gameOver) {
-      ctx.fillStyle = 'rgba(10,10,20,0.82)';
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#ff5555';
-      ctx.font = 'bold 34px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText('ЧЕБУРАШКА ПОЙМАЛ!', W/2, H/2 - 30);
-      ctx.fillStyle = '#ffa500';
-      ctx.font = 'bold 24px system-ui';
-      ctx.fillText('Счёт: ' + score, W/2, H/2 + 15);
-      ctx.fillStyle = '#ccc';
-      ctx.font = '16px system-ui';
-      ctx.fillText('Продержался ' + elapsed.toFixed(1) + ' с', W/2, H/2 + 45);
-      ctx.fillStyle = '#888';
-      ctx.font = '14px system-ui';
-      ctx.fillText('Нажми «Заново»', W/2, H/2 + 80);
-    }
-  }
-
-  function loop(t) {
-    let dt = (t - lastT) / 1000;
-    lastT = t;
-    if (dt > 0.05) dt = 0.05;
-    update(dt);
-    draw();
-    requestAnimationFrame(loop);
-  }
-
-  reset();
-  requestAnimationFrame(loop);
-})();
-</script>
+  </script>
 </body>
 </html>

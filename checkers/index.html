@@ -27,38 +27,30 @@
     cursor: pointer; white-space: nowrap;
   }
   .btn:active { transform: scale(0.95); }
-  .btn.primary {
-    background: linear-gradient(135deg, #ff8c1a, #d2691e);
-    border: none; color: #fff;
-  }
+  .btn.primary { background: linear-gradient(135deg, #ff8c1a, #d2691e); border: none; color: #fff; }
   .btn.active { background: #ffb347; color: #1a1410; border-color: #ffb347; }
   .btn:disabled { opacity: 0.4; }
 
   #status {
     padding: 4px 10px; text-align: center; font-size: 12px;
-    color: #c9b594; min-height: 24px;
-    flex-shrink: 0;
+    color: #c9b594; min-height: 24px; flex-shrink: 0;
   }
   #status b { color: #ffb347; }
 
   #main {
     flex: 1; display: flex; align-items: center; justify-content: center;
-    padding: 2px; overflow: hidden; gap: 8px;
-    min-height: 0; min-width: 0;
+    padding: 2px; overflow: hidden; gap: 8px; min-height: 0; min-width: 0;
   }
   #boardWrap {
     flex: 1; display: flex; align-items: center; justify-content: center;
-    overflow: hidden; min-height: 0; min-width: 0;
-    width: 100%; height: 100%;
+    overflow: hidden; min-height: 0; min-width: 0; width: 100%; height: 100%;
   }
   canvas {
     display: block; touch-action: none;
     width: 100%; height: 100%; max-width: 100%; max-height: 100%;
   }
-
   #sidePanel {
-    display: none;
-    width: 160px; padding: 8px; background: #221a13;
+    display: none; width: 160px; padding: 8px; background: #221a13;
     border: 1px solid #3a2c1e; border-radius: 12px;
     flex-direction: column; gap: 8px;
   }
@@ -66,49 +58,34 @@
     #main { flex-direction: row; }
     #sidePanel { display: flex; }
   }
-
   #bottom {
     padding: 10px 8px max(14px, env(safe-area-inset-bottom));
     display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
-    background: #221a13; border-top: 1px solid #3a2c1e;
-    flex-shrink: 0;
+    background: #221a13; border-top: 1px solid #3a2c1e; flex-shrink: 0;
   }
   #bottom .btn {
-    flex: 1 1 45%;
-    min-width: 140px;
-    max-width: none;
-    min-height: 52px;
-    font-size: 14px;
-    padding: 12px 10px;
-    border-radius: 12px;
+    flex: 1 1 45%; min-width: 140px; max-width: none; min-height: 52px;
+    font-size: 14px; padding: 12px 10px; border-radius: 12px;
     display: flex; align-items: center; justify-content: center;
   }
-
-  @media (max-height: 520px) {
-    #status { display: none; }
-  }
+  @media (max-height: 520px) { #status { display: none; } }
 
   .modal {
     position: fixed; inset: 0; z-index: 50;
-    background: rgba(10, 7, 4, 0.86);
-    backdrop-filter: blur(6px);
+    background: rgba(10, 7, 4, 0.86); backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center; padding: 16px;
     overflow-y: auto;
   }
   .hidden { display: none !important; }
   .card {
-    background: #2a1f15; border: 1px solid #5a442e;
-    border-radius: 18px; padding: 20px 18px;
-    width: 100%; max-width: 360px; text-align: center;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-    max-height: 90vh; overflow-y: auto;
+    background: #2a1f15; border: 1px solid #5a442e; border-radius: 18px;
+    padding: 20px 18px; width: 100%; max-width: 360px; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6); max-height: 90vh; overflow-y: auto;
   }
   .card h2 { margin: 0 0 10px; font-size: 20px; color: #ffb347; }
   .card p { margin: 0 0 14px; font-size: 13px; color: #c9b594; line-height: 1.5; }
 
-  .skinGrid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
-  }
+  .skinGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
   .skinBtn {
     background: #33261a; border: 2px solid #5a442e; border-radius: 12px;
     padding: 10px 6px; cursor: pointer; text-align: center;
@@ -118,17 +95,11 @@
   .skinBtn.selected { border-color: #ffb347; background: #3d2d1e; }
   .skinEmoji { font-size: 24px; margin-bottom: 4px; }
 
-  .statsGrid {
-    display: grid; grid-template-columns: repeat(2, 1fr);
-    gap: 8px; margin-bottom: 14px;
-  }
+  .statsGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
   .stat { background: #1d150e; border-radius: 10px; padding: 10px; }
   .stat b { display: block; font-size: 22px; color: #ffb347; }
   .stat span { font-size: 11px; color: #9a866b; }
-  .achList {
-    text-align: left; font-size: 13px; color: #c9b594;
-    max-height: 200px; overflow-y: auto;
-  }
+  .achList { text-align: left; font-size: 13px; color: #c9b594; max-height: 200px; overflow-y: auto; }
   .achItem {
     display: flex; align-items: center; gap: 8px; padding: 6px 8px;
     border-radius: 8px; margin-bottom: 4px; background: #1d150e;
@@ -145,30 +116,18 @@
     opacity: 0; transition: opacity 0.2s; white-space: nowrap;
     max-width: 92vw; text-align: center;
   }
-
-  #confettiCanvas {
-    position: fixed; inset: 0; pointer-events: none; z-index: 55;
-  }
+  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 55; }
 </style>
 </head>
 <body>
 
 <a href="../" style="
-  position: fixed;
-  top: max(8px, env(safe-area-inset-top));
-  left: 10px;
-  z-index: 99999;
-  display: flex; align-items: center; gap: 4px;
-  padding: 6px 10px;
-  background: rgba(34, 26, 19, 0.92);
-  border: 1.5px solid #ffb347;
-  border-radius: 10px;
-  color: #ffb347;
-  font-family: system-ui, sans-serif;
-  font-size: 12px; font-weight: 800;
-  text-decoration: none;
-  backdrop-filter: blur(6px);
-  user-select: none;
+  position: fixed; top: max(8px, env(safe-area-inset-top)); left: 10px;
+  z-index: 99999; display: flex; align-items: center; gap: 4px;
+  padding: 6px 10px; background: rgba(34, 26, 19, 0.92);
+  border: 1.5px solid #ffb347; border-radius: 10px; color: #ffb347;
+  font-family: system-ui, sans-serif; font-size: 12px; font-weight: 800;
+  text-decoration: none; backdrop-filter: blur(6px); user-select: none;
   box-shadow: 0 0 10px rgba(255, 179, 71, 0.3);
 ">← Меню</a>
 
@@ -184,9 +143,7 @@
 <div id="status">Ход: <b>твой</b></div>
 
 <div id="main">
-  <div id="boardWrap">
-    <canvas id="cv"></canvas>
-  </div>
+  <div id="boardWrap"><canvas id="cv"></canvas></div>
   <div id="sidePanel">
     <div style="font-size:11px;color:#9a866b;font-weight:700">СЛОЖНОСТЬ</div>
     <button class="btn" id="diffBtnSide">🎯 Средний</button>
@@ -392,6 +349,7 @@
     }
     history = []; lastMove = null; posHistory = {};
     movesSinceCapture = 0; kingMovesSinceCapture = 0;
+    currentChainCount = 0;
   }
 
   function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
@@ -424,13 +382,11 @@
     return moves;
   }
 
-  // ИСПРАВЛЕНО: дамка летит через пустые клетки и бьёт врага на любой дистанции
   function getCapturesForPiece(r, c, boardState = board, allowBack = backCapture) {
     const p = boardState[r][c];
     if (p === 0) return [];
     const side = p > 0 ? 1 : -1;
     const king = isKing(p);
-
     let dirs;
     if (king) {
       dirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
@@ -439,26 +395,17 @@
       const backward = side > 0 ? [[1,-1],[1,1]] : [[-1,-1],[-1,1]];
       dirs = allowBack ? [...forward, ...backward] : forward;
     }
-
     const caps = [];
-
     for (const [dr, dc] of dirs) {
       if (king) {
         let nr = r + dr, nc = c + dc;
-        while (inBounds(nr, nc) && boardState[nr][nc] === 0) {
-          nr += dr; nc += dc;
-        }
+        while (inBounds(nr, nc) && boardState[nr][nc] === 0) { nr += dr; nc += dc; }
         if (inBounds(nr, nc)) {
           const pj = boardState[nr][nc];
           if (pj && isOppSide(pj, side)) {
             let lr = nr + dr, lc = nc + dc;
             while (inBounds(lr, lc) && boardState[lr][lc] === 0) {
-              caps.push({
-                from: { r, c },
-                to: { r: lr, c: lc },
-                capture: { r: nr, c: nc },
-                captures: [{ r: nr, c: nc }]
-              });
+              caps.push({ from: { r, c }, to: { r: lr, c: lc }, capture: { r: nr, c: nc }, captures: [{ r: nr, c: nc }] });
               lr += dr; lc += dc;
             }
           }
@@ -470,12 +417,7 @@
         if (!pj || !isOppSide(pj, side)) continue;
         const lr = jr + dr, lc = jc + dc;
         if (inBounds(lr, lc) && boardState[lr][lc] === 0) {
-          caps.push({
-            from: { r, c },
-            to: { r: lr, c: lc },
-            capture: { r: jr, c: jc },
-            captures: [{ r: jr, c: jc }]
-          });
+          caps.push({ from: { r, c }, to: { r: lr, c: lc }, capture: { r: jr, c: jc }, captures: [{ r: jr, c: jc }] });
         }
       }
     }
@@ -715,9 +657,7 @@
     const rad = cellSize * (0.38 + lift * 0.04);
     ctx.save();
     if (fading) ctx.globalAlpha *= 0.7;
-    if (lift > 0) {
-      ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8;
-    }
+    if (lift > 0) { ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8; }
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath(); ctx.ellipse(x, y + rad * 0.5, rad * 0.9, rad * 0.35, 0, 0, Math.PI * 2); ctx.fill();
     const isPlayer = p > 0;
@@ -805,12 +745,19 @@
         if (move.capture) { sfx('capture'); movesSinceCapture = 0; kingMovesSinceCapture = 0; }
         else { movesSinceCapture++; if (isKing(piece)) kingMovesSinceCapture++; }
         if (promoted) { sfx('king'); showToast('👑 Дамка!'); haptic('success'); } else haptic('light');
+
         if (move.capture) {
           if (nextCaps.length > 0) {
             turn = 1; selected = { r: move.to.r, c: move.to.c }; validMoves = nextCaps;
             animating = false; updateStatus(); draw(); showToast('Продолжай взятие!'); return;
           }
+          // Цепочка завершена — проверяем достижение "Тройной удар"
+          if (currentChainCount >= 3) {
+            unlockAchievement('chain_3');
+          }
+          currentChainCount = 0;
         }
+
         if (checkGameEnd()) { animating = false; draw(); return; }
         if (checkDraw()) { animating = false; draw(); return; }
         turn = -1; updateStatus(); animating = false; draw();
@@ -914,7 +861,6 @@
       if (difficulty === 2) unlockAchievement('hard_win');
       if (stats.streak >= 3) unlockAchievement('streak_3');
       if (stats.streak >= 5) unlockAchievement('streak_5');
-      if (currentChainCount >= 3) unlockAchievement('chain_3');
       if (countKings(1) > 0) unlockAchievement('king_win');
       confetti();
       showResult(true, aiPieces === 0 ? 'Все крокодилы побеждены!' : 'У Гены нет ходов!');

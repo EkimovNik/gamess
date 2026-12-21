@@ -172,7 +172,7 @@
       <b>👑</b> — дамка: ходит и бьёт по всей диагонали<br><br>
       • Тапни свою шашку, затем точку хода.<br>
       • <b>Взятие обязательно</b> — если есть бить, ходить просто нельзя.<br>
-      • Бьёшь цепочкой, пока возможно.<br>
+      • Бьёшь цепочкой, пока возможно — каждый шаг цепочки выбираешь сам.<br>
       • Дошедший до последней линии становится дамкой.<br>
       • Кнопка «Русские / Международные» меняет правило боя назад.
     </p>
@@ -500,7 +500,7 @@
     if (moves.length === 0) return null;
     if (difficulty === 0 && depth === DIFF_DEPTH[0]) return moves[Math.floor(Math.random() * moves.length)];
     const startTime = performance.now();
-    const timeLimit = difficulty === 0 ? 200 : difficulty === 1 ? 600 : 1500;
+    const timeLimit = difficulty === 0 ? 200 : difficulty === 1 ? 600 : 2000;
     let best = moves[0];
     for (let d = 1; d <= depth; d++) {
       if (performance.now() - startTime > timeLimit) break;
@@ -510,8 +510,8 @@
         if (performance.now() - startTime > timeLimit) break;
         const { board: nb, promoted } = applyMoveOnBoard(b, move);
         let score = minimax(nb, -side, d - 1, -Infinity, Infinity);
-        if (promoted) score += side === -1 ? 40 : -40;
-        if (move.capture) score += side === -1 ? 25 : -25;
+        if (promoted) score += side === -1 ? 20 : -20;
+        if (move.capture) score += side === -1 ? 10 : -10;
         if (side === -1) { if (score > bestScore) { bestScore = score; bestThisDepth = move; } }
         else { if (score < bestScore) { bestScore = score; bestThisDepth = move; } }
       }
@@ -529,7 +529,7 @@
       for (const move of moves) {
         const { board: nb, promoted } = applyMoveOnBoard(b, move);
         let ev = minimax(nb, 1, depth - 1, alpha, beta);
-        if (promoted) ev += 40;
+        if (promoted) ev += 20;
         maxEval = Math.max(maxEval, ev); alpha = Math.max(alpha, ev);
         if (beta <= alpha) break;
       }
@@ -539,7 +539,7 @@
       for (const move of moves) {
         const { board: nb, promoted } = applyMoveOnBoard(b, move);
         let ev = minimax(nb, -1, depth - 1, alpha, beta);
-        if (promoted) ev -= 40;
+        if (promoted) ev -= 20;
         minEval = Math.min(minEval, ev); beta = Math.min(beta, ev);
         if (beta <= alpha) break;
       }
@@ -748,8 +748,15 @@
 
         if (move.capture) {
           if (nextCaps.length > 0) {
-            turn = 1; selected = { r: move.to.r, c: move.to.c }; validMoves = nextCaps;
-            animating = false; updateStatus(); draw(); showToast('Продолжай взятие!'); return;
+            // НЕ делаем ход автоматически — ждём, пока игрок сам тапнет по следующей точке
+            turn = 1;
+            selected = { r: move.to.r, c: move.to.c };
+            validMoves = nextCaps;
+            animating = false;
+            updateStatus();
+            draw();
+            showToast('Продолжай взятие — тапни красную точку');
+            return;
           }
           // Цепочка завершена — проверяем достижение "Тройной удар"
           if (currentChainCount >= 3) {

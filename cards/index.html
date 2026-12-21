@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Дурак — 36 карт</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #1e4a2a, #0a1a10 80%);
+    color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    user-select: none; touch-action: manipulation;
+  }
+  #game {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    padding: 6px;
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
+  #topBar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 4px; margin-bottom: 4px; flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  #backMenu {
+    display: flex; align-items: center; gap: 4px;
+    padding: 6px 10px; background: rgba(12, 26, 18, 0.9);
+    border: 1.5px solid #7dff9b; border-radius: 10px; color: #7dff9b;
+    font-size: 12px; font-weight: 800; text-decoration: none;
+  }
+  .topBtn {
+    background: #223c2c; color: #e8f5ec;
+    border: 1.5px solid #3a6a4a; border-radius: 10px;
+    padding: 6px 10px; font-size: 12px; font-weight: 800;
+    cursor: pointer;
+  }
+  .topBtn:active { transform: scale(0.95); }
+  .topBtn.active { border-color: #ffd166; color: #ffd166; }
+  .topBtn.smart { border-color: #ff6b6b; color: #ff6b6b; }
+  #deckInfo {
+    background: rgba(12, 26, 18, 0.85);
+    border: 1.5px solid #3a6a4a; border-radius: 10px;
+    padding: 6px 10px; font-size: 12px; font-weight: 800;
+    color: #ffd166;
+  }
+
+  #table {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: space-between;
+    min-height: 0; position: relative;
+  }
+
+  .hand {
+    display: flex; justify-content: center; align-items: center;
+    gap: 2px; min-height: 70px; flex-wrap: wrap;
+    padding: 4px;
+  }
+  .hand.ai { min-height: 76px; }
+  .hand.player { min-height: 100px; align-items: flex-end; }
+
+  .cardBack {
+    width: 42px; height: 60px; border-radius: 5px;
+    background: repeating-linear-gradient(45deg, #2a4a8a 0 5px, #1a3060 5px 10px);
+    border: 2px solid #e8e0c8;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    flex-shrink: 0;
+  }
+
+  #battlefield {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    gap: 6px; min-height: 0; position: relative;
+  }
+  #deckArea {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .deckPile {
+    width: 42px; height: 60px; border-radius: 5px;
+    background: repeating-linear-gradient(45deg, #2a4a8a 0 5px, #1a3060 5px 10px);
+    border: 2px solid #e8e0c8;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .trumpCard {
+    width: 42px; height: 60px; border-radius: 5px;
+    background: #fffdf5; border: 2px solid #333;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 900;
+    transform: rotate(90deg);
+    margin-left: -28px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .trumpCard.red { color: #d22; }
+  .trumpCard.black { color: #111; }
+
+  #battleCards {
+    display: flex; flex-direction: column; gap: 6px;
+    align-items: center; justify-content: center;
+    min-height: 80px;
+  }
+  .pair {
+    display: flex; gap: 6px; align-items: flex-end;
+    justify-content: center;
+  }
+
+  .card {
+    width: 56px; height: 80px; border-radius: 5px;
+    background: #fffdf5; border: 2px solid #333;
+    position: relative; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    cursor: pointer;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    padding: 3px;
+  }
+  .card.red { color: #d22; }
+  .card.black { color: #111; }
+  .card .corner {
+    font-size: 11px; font-weight: 900; line-height: 1;
+  }
+  .card .corner.bottom {
+    align-self: flex-end; transform: rotate(180deg);
+  }
+  .card .suit {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 24px; line-height: 1;
+  }
+  .card.disabled { opacity: 0.4; pointer-events: none; }
+  .card.playable { box-shadow: 0 0 0 2px #ffd166, 0 2px 8px rgba(0,0,0,0.4); }
+  .card.small { width: 46px; height: 66px; }
+  .card.small .suit { font-size: 20px; }
+  .card.small .corner { font-size: 10px; }
+
+  #actions {
+    display: flex; gap: 6px; justify-content: center;
+    flex-wrap: wrap; margin: 4px 0; min-height: 38px;
+    flex-shrink: 0;
+  }
+  .btn {
+    background: #223c2c; color: #e8f5ec;
+    border: 1.5px solid #3a6a4a; border-radius: 10px;
+    padding: 9px 14px; font-size: 12px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn.primary { background: linear-gradient(135deg, #2eb85c, #1a7a3a); border: none; color: #fff; }
+  .btn.danger { background: #7a2a2a; border-color: #b83a3a; color: #ffd6d6; }
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+  #status {
+    text-align: center; font-size: 13px; font-weight: 700;
+    color: #ffd166; min-height: 18px; margin: 2px 0;
+    flex-shrink: 0;
+  }
+
+  .modal {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(6, 14, 9, 0.9);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .hidden { display: none !important; }
+  .cardModal {
+    background: #142a1c; border: 1.5px solid #3a6a4a;
+    border-radius: 18px; padding: 22px;
+    width: 100%; max-width: 340px; text-align: center;
+  }
+  .cardModal h2 { font-size: 22px; color: #ffd166; margin-bottom: 10px; }
+  .cardModal p { font-size: 14px; color: #a8c9b2; line-height: 1.5; margin-bottom: 16px; }
+  .cardModal .cta {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #2eb85c, #1a7a3a);
+    color: #fff; font-size: 16px; font-weight: 900;
+    cursor: pointer; margin-bottom: 8px;
+  }
+  .cardModal .cta.secondary {
+    background: #223c2c; font-size: 14px; padding: 11px;
+  }
+</style>
+</head>
+<body>
+
+<div id="game">
+  <div id="topBar">
+    <a href="../" id="backMenu">← Меню</a>
+    <button type="button" id="modeBtn" class="topBtn">♟ Классика</button>
+    <button type="button" id="aiBtn" class="topBtn">🤖 Обычный</button>
+    <div id="deckInfo">Колода: <span id="deckCount">0</span></div>
+  </div>
+
+  <div id="table">
+    <div class="hand ai" id="aiHand"></div>
+
+    <div id="battlefield">
+      <div id="deckArea">
+        <div class="deckPile" id="deckPile"></div>
+        <div class="trumpCard" id="trumpCard">?</div>
+      </div>
+      <div id="battleCards"></div>
+    </div>
+
+    <div class="hand player" id="playerHand"></div>
+  </div>
+
+  <div id="actions"></div>
+  <div id="status">Ход: твой</div>
+</div>
+
+<div class="modal hidden" id="overModal">
+  <div class="cardModal">
+    <h2 id="overTitle">Победа!</h2>
+    <p id="overText">Ты обыграл Гену!</p>
+    <button type="button" class="cta" id="againBtn">🔄 Новая игра</button>
+    <button type="button" class="cta secondary" id="closeBtn">В меню</button>
+  </div>
+</div>
+
+<script>
+var SUITS = ['♠', '♥', '♦', '♣'];
+var RANKS = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+var VALUES = { '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14 };
+
+var deck = [];
+var playerHand = [];
+var aiHand = [];
+var trumpSuit = '';
+var trumpCard = null;
+var tablePairs = [];
+var gameState = 'playerAttack';
+var mode = 'classic';
+var aiLevel = 'normal';
+var attacker = 'player';
+var selectedCard = null;
+
+function createDeck() {
+  var d = [];
+  for (var i = 0; i < SUITS.length; i++) {
+    for (var j = 0; j < RANKS.length; j++) {
+      d.push({ suit: SUITS[i], rank: RANKS[j], value: VALUES[RANKS[j]] });
+    }
+  }
+  return d;
+}
+
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+function isTrump(c) { return c.suit === trumpSuit; }
+function isRed(c) { return c.suit === '♥' || c.suit === '♦'; }
+
+function canBeat(attack, defend) {
+  if (attack.suit === defend.suit) return defend.value > attack.value;
+  return isTrump(defend) && !isTrump(attack);
+}
+
+function tableRanks() {
+  var ranks = [];
+  for (var i = 0; i < tablePairs.length; i++) {
+    ranks.push(tablePairs[i].attack.rank);
+    if (tablePairs[i].defend) ranks.push(tablePairs[i].defend.rank);
+  }
+  return ranks;
+}
+
+function canAttack(card) {
+  if (tablePairs.length === 0) return true;
+  if (tablePairs.length >= 6) return false;
+  return tableRanks().indexOf(card.rank) !== -1;
+}
+
+function canTransfer(card) {
+  if (mode !== 'transfer') return false;
+  if (tablePairs.length === 0) return false;
+  if (tablePairs.length >= 6) return false;
+  var rank = tablePairs[0].attack.rank;
+  for (var i = 0; i < tablePairs.length; i++) {
+    if (tablePairs[i].defend) return false;
+    if (tablePairs[i].attack.rank !== rank) return false;
+  }
+  return card.rank === rank;
+}
+
+function allDefended() {
+  for (var i = 0; i < tablePairs.length; i++) {
+    if (!tablePairs[i].defend) return false;
+  }
+  return true;
+}
+
+function sortHand(hand) {
+  hand.sort(function(a, b) {
+    var suitOrder = { '♠': 0, '♥': 1, '♦': 2, '♣': 3 };
+    if (a.suit !== b.suit) return suitOrder[a.suit] - suitOrder[b.suit];
+    return a.value - b.value;
+  });
+}
+
+function findLowestTrump(hand) {
+  var lowest = null;
+  for (var i = 0; i < hand.length; i++) {
+    if (isTrump(hand[i])) {
+      if (lowest === null || hand[i].value < lowest.value) lowest = hand[i];
+    }
+  }
+  return lowest;
+}
+
+function deal() {
+  deck = shuffle(createDeck());
+  playerHand = deck.splice(0, 6);
+  aiHand = deck.splice(0, 6);
+  sortHand(playerHand);
+  sortHand(aiHand);
+  trumpCard = deck[deck.length - 1];
+  trumpSuit = trumpCard.suit;
+  tablePairs = [];
+  selectedCard = null;
+
+  var playerLowest = findLowestTrump(playerHand);
+  var aiLowest = findLowestTrump(aiHand);
+  var playerStarts = true;
+  if (playerLowest === null && aiLowest === null) playerStarts = true;
+  else if (playerLowest === null) playerStarts = false;
+  else if (aiLowest === null) playerStarts = true;
+  else playerStarts = playerLowest.value < aiLowest.value;
+
+  if (playerStarts) {
+    attacker = 'player';
+    gameState = 'playerAttack';
+    updateUI();
+  } else {
+    attacker = 'ai';
+    gameState = 'aiAttack';
+    updateUI();
+    setTimeout(aiAttack, 700);
+  }
+}
+
+function drawCards() {
+  while (playerHand.length < 6 && deck.length > 0) playerHand.push(deck.shift());
+  while (aiHand.length < 6 && deck.length > 0) aiHand.push(deck.shift());
+  sortHand(playerHand);
+  sortHand(aiHand);
+  if (deck.length > 0) trumpCard = deck[deck.length - 1];
+}
+
+function playerAttack(card) {
+  if (gameState !== 'playerAttack' && gameState !== 'playerThrow') return;
+  if (!canAttack(card)) return;
+  var idx = playerHand.indexOf(card);
+  if (idx === -1) return;
+  playerHand.splice(idx, 1);
+  tablePairs.push({ attack: card, defend: null });
+  selectedCard = null;
+  gameState = 'aiDefend';
+  updateUI();
+  setTimeout(aiDefend, 600);
+}
+
+function playerDefend(card) {
+  if (gameState !== 'playerDefend') return;
+  var pair = tablePairs[tablePairs.length - 1];
+  if (!pair || pair.defend) return;
+  if (!canBeat(pair.attack, card)) return;
+  var idx = playerHand.indexOf(card);
+  if (idx === -1) return;
+  playerHand.splice(idx, 1);
+  pair.defend = card;
+  selectedCard = null;
+  updateUI();
+  if (allDefended()) {
+    setTimeout(function() { aiMaybeThrow(); }, 500);
+  }
+}
+
+function playerTransfer(card) {
+  if (gameState !== 'playerDefend') return;
+  if (!canTransfer(card)) return;
+  var idx = playerHand.indexOf(card);
+  if (idx === -1) return;
+  playerHand.splice(idx, 1);
+  tablePairs.push({ attack: card, defend: null });
+  selectedCard = null;
+  attacker = 'player';
+  gameState = 'aiDefend';
+  updateUI();
+  setTimeout(aiDefend, 600);
+}
+
+function playerTake() {
+  if (gameState !== 'playerDefend') return;
+  for (var i = 0; i < tablePairs.length; i++) {
+    playerHand.push(tablePairs[i].attack);
+    if (tablePairs[i].defend) playerHand.push(tablePairs[i].defend);
+  }
+  tablePairs = [];
+  sortHand(playerHand);
+  drawCards();
+  if (checkGameOver()) return;
+  attacker = 'ai';
+  gameState = 'aiAttack';
+  updateUI();
+  setTimeout(aiAttack, 600);
+}
+
+function playerBito() {
+  if (gameState !== 'playerThrow') return;
+  tablePairs = [];
+  drawCards();
+  if (checkGameOver()) return;
+  attacker = 'ai';
+  gameState = 'aiAttack';
+  updateUI();
+  setTimeout(aiAttack, 600);
+}
+
+function aiDefend() {
+  if (gameState !== 'aiDefend') return;
+  if (aiLevel === 'smart') { aiSmartDefend(); return; }
+  var pair = tablePairs[tablePairs.length - 1];
+  if (!pair || pair.defend) return;
+  var options = [];
+  for (var i = 0; i < aiHand.length; i++) {
+    if (canBeat(pair.attack, aiHand[i])) options.push(aiHand[i]);
+  }
+  if (options.length > 0) {
+    options.sort(function(a, b) {
+      var aT = isTrump(a) ? 1 : 0, bT = isTrump(b) ? 1 : 0;
+      if (aT !== bT) return aT - bT;
+      return a.value - b.value;
+    });
+    var def = options[0];
+    aiHand.splice(aiHand.indexOf(def), 1);
+    pair.defend = def;
+    updateUI();
+    if (allDefended()) {
+      setTimeout(function() { playerThrowState(); }, 400);
+    }
+  } else {
+    aiTake();
+  }
+}
+
+function aiTake() {
+  for (var i = 0; i < tablePairs.length; i++) {
+    aiHand.push(tablePairs[i].attack);
+    if (tablePairs[i].defend) aiHand.push(tablePairs[i].defend);
+  }
+  tablePairs = [];
+  sortHand(aiHand);
+  drawCards();
+  if (checkGameOver()) return;
+  attacker = 'player';
+  gameState = 'playerAttack';
+  updateUI();
+}
+
+function playerThrowState() {
+  attacker = 'player';
+  gameState = 'playerThrow';
+  updateUI();
+}
+
+function aiMaybeThrow() {
+  if (gameState !== 'playerDefend' && gameState !== 'aiThrow') return;
+  if (aiLevel === 'smart') { aiSmartThrow(); return; }
+  if (tablePairs.length >= 6) { aiBito(); return; }
+  var ranks = tableRanks();
+  var candidates = [];
+  for (var i = 0; i < aiHand.length; i++) {
+    if (ranks.indexOf(aiHand[i].rank) !== -1) candidates.push(aiHand[i]);
+  }
+  if (candidates.length > 0) {
+    candidates.sort(function(a, b) {
+      var aT = isTrump(a) ? 1 : 0, bT = isTrump(b) ? 1 : 0;
+      if (aT !== bT) return aT - bT;
+      return a.value - b.value;
+    });
+    var card = candidates[0];
+    aiHand.splice(aiHand.indexOf(card), 1);
+    tablePairs.push({ attack: card, defend: null });
+    gameState = 'playerDefend';
+    updateUI();
+  } else {
+    aiBito();
+  }
+}
+
+function aiBito() {
+  tablePairs = [];
+  drawCards();
+  if (checkGameOver()) return;
+  attacker = 'player';
+  gameState = 'playerAttack';
+  updateUI();
+}
+
+function aiAttack() {
+  if (gameState !== 'aiAttack') return;
+  if (aiLevel === 'smart') { aiSmartAttack(); return; }
+  if (aiHand.length === 0) { showOver(true); return; }
+  var sorted = aiHand.slice().sort(function(a, b) {
+    var aT = isTrump(a) ? 1 : 0, bT = isTrump(b) ? 1 : 0;
+    if (aT !== bT) return aT - bT;
+    return a.value - b.value;
+  });
+  var card = sorted[0];
+  aiHand.splice(aiHand.indexOf(card), 1);
+  tablePairs.push({ attack: card, defend: null });
+  gameState = 'playerDefend';
+  updateUI();
+}
+
+// ==== УМНЫЙ ИИ ====
+function aiSmartDefend() {
+  var pair = tablePairs[tablePairs.length - 1];
+  if (!pair || pair.defend) return;
+  var attack = pair.attack;
+
+  // Сначала пробуем побить некозырной картой
+  var options = [];
+  for (var i = 0; i < aiHand.length; i++) {
+    if (canBeat(attack, aiHand[i])) options.push(aiHand[i]);
+  }
+  if (options.length > 0) {
+    // сортируем: сначала некозырные, потом козыри, по возрастанию
+    options.sort(function(a, b) {
+      var aT = isTrump(a) ? 1 : 0, bT = isTrump(b) ? 1 : 0;
+      if (aT !== bT) return aT - bT;
+      return a.value - b.value;
+    });
+    var def = options[0];
+    // Если это козырь и атака некозырная, а у нас много козырей — бьём,
+    // если мало — может, лучше взять? Но для простоты бьём.
+    aiHand.splice(aiHand.indexOf(def), 1);
+    pair.defend = def;
+    updateUI();
+    if (allDefended()) {
+      setTimeout(function() { playerThrowState(); }, 400);
+    }
+    return;
+  }
+
+  // Не можем побить — пробуем перевести (если режим перевода)
+  if (mode === 'transfer' && canTransferAny()) {
+    var transCard = findTransferCard();
+    if (transCard) {
+      aiHand.splice(aiHand.indexOf(transCard), 1);
+      tablePairs.push({ attack: transCard, defend: null });
+      attacker = 'ai';
+      gameState = 'playerDefend';
+      updateUI();
+      return;
+    }
+  }
+
+  // Иначе берём
+  aiTake();
+}
+
+function canTransferAny() {
+  if (tablePairs.length === 0) return false;
+  if (tablePairs.length >= 6) return false;
+  var rank = tablePairs[0].attack.rank;
+  for (var i = 0; i < tablePairs.length; i++) {
+    if (tablePairs[i].defend) return false;
+    if (tablePairs[i].attack.rank !== rank) return false;
+  }
+  return true;
+}
+
+function findTransferCard() {
+  var rank = tablePairs[0].attack.rank;
+  for (var i = 0; i < aiHand.length; i++) {
+    if (aiHand[i].rank === rank) return aiHand[i];
+  }
+  return null;
+}
+
+function aiSmartAttack() {
+  if (aiHand.length === 0) { showOver(true); return; }
+
+  // Если у ИИ мало карт — атакуем козырем, чтобы выбить игрока
+  var trumps = aiHand.filter(function(c) { return isTrump(c); });
+  var nonTrumps = aiHand.filter(function(c) { return !isTrump(c); });
+
+  var card;
+  if (aiHand.length <= 2 && trumps.length > 0) {
+    // атакуем старшим козырем
+    trumps.sort(function(a, b) { return b.value - a.value; });
+    card = trumps[0];
+  } else if (nonTrumps.length > 0) {
+    // атакуем младшей некозырной
+    nonTrumps.sort(function(a, b) { return a.value - b.value; });
+    card = nonTrumps[0];
+  } else {
+    // только козыри — атакуем младшим
+    trumps.sort(function(a, b) { return a.value - b.value; });
+    card = trumps[0];
+  }
+
+  aiHand.splice(aiHand.indexOf(card), 1);
+  tablePairs.push({ attack: card, defend: null });
+  gameState = 'playerDefend';
+  updateUI();
+}
+
+function aiSmartThrow() {
+  if (tablePairs.length >= 6) { aiBito(); return; }
+
+  var ranks = tableRanks();
+  var candidates = [];
+  for (var i = 0; i < aiHand.length; i++) {
+    if (ranks.indexOf(aiHand[i].rank) !== -1) candidates.push(aiHand[i]);
+  }
+
+  if (candidates.length === 0) { aiBito(); return; }
+
+  // Сортируем: сначала некозырные, потом козыри, по возрастанию
+  candidates.sort(function(a, b) {
+    var aT = isTrump(a) ? 1 : 0, bT = isTrump(b) ? 1 : 0;
+    if (aT !== bT) return aT - bT;
+    return a.value - b.value;
+  });
+
+  // Если у игрока мало карт (например, у него 1-2 карты), можно подкинуть козырь,
+  // чтобы он не отбился. Но мы не знаем точно. Просто подкидываем некозырь, если есть.
+  var card = candidates[0];
+  aiHand.splice(aiHand.indexOf(card), 1);
+  tablePairs.push({ attack: card, defend: null });
+  gameState = 'playerDefend';
+  updateUI();
+}
+
+// ==== ПРОВЕРКА КОНЦА ====
+function checkGameOver() {
+  if (playerHand.length === 0 && aiHand.length === 0) {
+    gameState = 'gameOver';
+    showOver('draw');
+    return true;
+  }
+  if (playerHand.length === 0) {
+    gameState = 'gameOver';
+    showOver(true);
+    return true;
+  }
+  if (aiHand.length === 0) {
+    gameState = 'gameOver';
+    showOver(false);
+    return true;
+  }
+  return false;
+}
+
+// ==== ОТРИСОВКА ====
+function createCardElement(c) {
+  var el = document.createElement('div');
+  el.className = 'card ' + (isRed(c) ? 'red' : 'black');
+  el.innerHTML =
+    '<div class="corner">' + c.rank + '</div>' +
+    '<div class="suit">' + c.suit + '</div>' +
+    '<div class="corner bottom">' + c.rank + '</div>';
+  return el;
+}
+
+function updateUI() {
+  document.getElementById('deckCount').textContent = deck.length;
+
+  var trumpEl = document.getElementById('trumpCard');
+  if (deck.length > 0) {
+    trumpEl.textContent = trumpCard.suit;
+    trumpEl.className = 'trumpCard ' + (isRed(trumpCard) ? 'red' : 'black');
+    trumpEl.style.display = 'flex';
+  } else {
+    trumpEl.style.display = 'none';
+  }
+
+  var aiHandEl = document.getElementById('aiHand');
+  aiHandEl.innerHTML = '';
+  for (var i = 0; i < aiHand.length; i++) {
+    var back = document.createElement('div');
+    back.className = 'cardBack';
+    aiHandEl.appendChild(back);
+  }
+
+  var playerHandEl = document.getElementById('playerHand');
+  playerHandEl.innerHTML = '';
+  for (var i = 0; i < playerHand.length; i++) {
+    var c = playerHand[i];
+    var cardEl = createCardElement(c);
+    var playable = false;
+    if ((gameState === 'playerAttack' || gameState === 'playerThrow') && canAttack(c)) playable = true;
+    if (gameState === 'playerDefend') {
+      var pair = tablePairs[tablePairs.length - 1];
+      if (pair && canBeat(pair.attack, c)) playable = true;
+      if (canTransfer(c)) playable = true;
+    }
+    if (playable) {
+      cardEl.classList.add('playable');
+      (function(card) {
+        cardEl.addEventListener('click', function() {
+          if (gameState === 'playerAttack' || gameState === 'playerThrow') {
+            playerAttack(card);
+          } else if (gameState === 'playerDefend') {
+            var pair = tablePairs[tablePairs.length - 1];
+            if (pair && canBeat(pair.attack, card)) {
+              playerDefend(card);
+            } else if (canTransfer(card)) {
+              playerTransfer(card);
+            }
+          }
+        });
+      })(c);
+    } else {
+      cardEl.classList.add('disabled');
+    }
+    playerHandEl.appendChild(cardEl);
+  }
+
+  var battleEl = document.getElementById('battleCards');
+  battleEl.innerHTML = '';
+  for (var i = 0; i < tablePairs.length; i++) {
+    var pair = tablePairs[i];
+    var pairEl = document.createElement('div');
+    pairEl.className = 'pair';
+    var atkEl = createCardElement(pair.attack);
+    atkEl.classList.add('small');
+    pairEl.appendChild(atkEl);
+    if (pair.defend) {
+      var defEl = createCardElement(pair.defend);
+      defEl.classList.add('small');
+      pairEl.appendChild(defEl);
+    }
+    battleEl.appendChild(pairEl);
+  }
+
+  var actionsEl = document.getElementById('actions');
+  actionsEl.innerHTML = '';
+
+  if (gameState === 'playerDefend') {
+    var takeBtn = document.createElement('button');
+    takeBtn.type = 'button';
+    takeBtn.className = 'btn danger';
+    takeBtn.textContent = '😤 Взять';
+    takeBtn.addEventListener('click', playerTake);
+    actionsEl.appendChild(takeBtn);
+  }
+
+  if (gameState === 'playerThrow') {
+    var bitoBtn = document.createElement('button');
+    bitoBtn.type = 'button';
+    bitoBtn.className = 'btn primary';
+    bitoBtn.textContent = '✅ Бито';
+    bitoBtn.addEventListener('click', playerBito);
+    actionsEl.appendChild(bitoBtn);
+  }
+
+  var statusEl = document.getElementById('status');
+  if (gameState === 'playerAttack') statusEl.textContent = 'Ход: твой — атакуй';
+  else if (gameState === 'playerThrow') statusEl.textContent = 'Можешь подкинуть или сказать «Бито»';
+  else if (gameState === 'playerDefend') statusEl.textContent = 'Защищайся или возьми';
+  else if (gameState === 'aiAttack') statusEl.textContent = 'ИИ атакует...';
+  else if (gameState === 'aiDefend') statusEl.textContent = 'ИИ защищается...';
+  else statusEl.textContent = '';
+}
+
+function showOver(win) {
+  var title = document.getElementById('overTitle');
+  var text = document.getElementById('overText');
+  if (win === 'draw') {
+    title.textContent = '🤝 Ничья';
+    title.style.color = '#ffd166';
+    text.textContent = 'Оба вышли одновременно!';
+  } else if (win) {
+    title.textContent = '🎉 Победа!';
+    title.style.color = '#7dff9b';
+    text.textContent = 'Ты обыграл Гену в дурака!';
+  } else {
+    title.textContent = '😢 Поражение';
+    title.style.color = '#ff7d7d';
+    text.textContent = 'Гена обыграл тебя. Попробуй ещё!';
+  }
+  document.getElementById('overModal').classList.remove('hidden');
+  if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData) {
+    try {
+      window.Telegram.WebApp.sendData(JSON.stringify({ game: 'durak', win: win === true, draw: win === 'draw', level: aiLevel }));
+    } catch(e) {}
+  }
+}
+
+document.getElementById('againBtn').addEventListener('click', function() {
+  document.getElementById('overModal').classList.add('hidden');
+  deal();
+});
+
+document.getElementById('closeBtn').addEventListener('click', function() {
+  window.location.href = '../';
+});
+
+document.getElementById('modeBtn').addEventListener('click', function() {
+  if (mode === 'classic') {
+    mode = 'transfer';
+    this.textContent = '♟ Перевод';
+    this.classList.add('active');
+  } else {
+    mode = 'classic';
+    this.textContent = '♟ Классика';
+    this.classList.remove('active');
+  }
+  deal();
+});
+
+document.getElementById('aiBtn').addEventListener('click', function() {
+  if (aiLevel === 'normal') {
+    aiLevel = 'smart';
+    this.textContent = '🤖 Умный';
+    this.classList.add('smart');
+  } else {
+    aiLevel = 'normal';
+    this.textContent = '🤖 Обычный';
+    this.classList.remove('smart');
+  }
+  deal();
+});
+
+deal();
+</script>
+</body>
+</html>

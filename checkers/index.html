@@ -172,7 +172,7 @@
       <b>👑</b> — дамка: ходит и бьёт по всей диагонали<br><br>
       • Тапни свою шашку, затем точку хода.<br>
       • <b>Взятие обязательно</b> — если есть бить, ходить просто нельзя.<br>
-      • Бьёшь цепочкой, пока возможно — каждый шаг цепочки выбираешь сам (тапай по красной точке).<br>
+      • Бьёшь цепочкой, пока возможно — каждый шаг цепочки выбираешь сам.<br>
       • Дошедший до последней линии становится дамкой.<br>
       • Кнопка «Русские / Международные» меняет правило боя назад.
     </p>
@@ -336,6 +336,7 @@
   let movesSinceCapture = 0;
   let kingMovesSinceCapture = 0;
   let currentChainCount = 0;
+  let aiChainCount = 0;
 
   function initBoard() {
     board = Array.from({ length: 8 }, () => Array(8).fill(0));
@@ -349,7 +350,7 @@
     }
     history = []; lastMove = null; posHistory = {};
     movesSinceCapture = 0; kingMovesSinceCapture = 0;
-    currentChainCount = 0;
+    currentChainCount = 0; aiChainCount = 0;
   }
 
   function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
@@ -787,16 +788,22 @@
   function aiTurn() {
     if (gameOver) return;
     animating = true;
+    aiChainCount = 0;
     const move = getBestMove(-1, board, DIFF_DEPTH[difficulty]);
     if (!move) { animating = false; checkGameEnd(); return; }
-    executeAIMove(move);
+    executeAIMove(move, false);
   }
 
-  function executeAIMove(move) {
+  function executeAIMove(move, isChain = false) {
+    if (!isChain) aiChainCount = 0;
     const piece = board[move.from.r][move.from.c];
     const { board: nb, promoted } = applyMoveOnBoard(board, move);
+    const capturesCount = (move.captures ? move.captures.length : (move.capture ? 1 : 0));
+    aiChainCount += capturesCount;
+
     let nextCaps = [];
     if (move.capture) nextCaps = getCapturesForPiece(move.to.r, move.to.c, nb);
+
     anim = {
       from: move.from, to: move.to, progress: 0,
       piece: nb[move.to.r][move.to.c],
@@ -807,20 +814,20 @@
         if (move.capture) { sfx('capture'); movesSinceCapture = 0; kingMovesSinceCapture = 0; }
         else movesSinceCapture++;
         if (promoted) sfx('king');
-        if (move.capture) {
-          if (nextCaps.length > 0) {
-            setTimeout(() => {
-              let bestCap = nextCaps[0];
-              for (const c of nextCaps) {
-                const target = board[c.capture.r][c.capture.c];
-                const bTarget = board[bestCap.capture.r][bestCap.capture.c];
-                if (isKing(target) && !isKing(bTarget)) bestCap = c;
-              }
-              executeAIMove(bestCap);
-            }, 220);
-            return;
+
+        if (move.capture && nextCaps.length > 0) {
+          let bestCap = nextCaps[0];
+          for (const c of nextCaps) {
+            const target = board[c.capture.r][c.capture.c];
+            const bTarget = board[bestCap.capture.r][bestCap.capture.c];
+            if (isKing(target) && !isKing(bTarget)) bestCap = c;
           }
+          setTimeout(() => executeAIMove(bestCap, true), 220);
+          return;
         }
+
+        aiChainCount = 0;
+
         if (checkGameEnd()) { animating = false; draw(); return; }
         if (checkDraw()) { animating = false; draw(); return; }
         turn = 1; updateStatus(); animating = false; draw();

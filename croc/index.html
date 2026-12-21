@@ -1,1 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Крокодил Гена — Зубная рулетка</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 50% 30%, #1e3a2a, #0c1a12 80%);
+    color: #fff; font-family: system-ui, sans-serif; user-select: none;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12px; padding-bottom: max(16px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+  h1 { font-size: 16px; color: #7dff9b; margin-bottom: 6px; text-align: center; text-shadow: 0 0 12px rgba(125,255,155,0.5); }
 
+  #settings {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .settingBox {
+    display: flex; align-items: center; gap: 6px;
+    background: #142a1c; border: 1.5px solid #3a6a4a; border-radius: 10px;
+    padding: 6px 10px;
+  }
+  .settingBox .label { font-size: 11px; color: #9fbfa8; font-weight: 700; }
+  .stepBtn {
+    width: 28px; height: 28px; border-radius: 6px; border: 1.5px solid #3a6a4a;
+    background: #223c2c; color: #fff; font-size: 16px; font-weight: 900;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .stepBtn:active { transform: scale(0.9); }
+  .stepBtn:disabled { opacity: 0.35; }
+  .stepVal { font-size: 18px; font-weight: 900; color: #ffd166; min-width: 20px; text-align: center; }
+  .stepVal.bad { color: #ff5555; }
+
+  #playersBar {
+    display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center;
+  }
+  .playerChip {
+    background: #142a1c; border: 1.5px solid #3a6a4a; border-radius: 10px;
+    padding: 6px 10px; font-size: 12px; font-weight: 800; color: #a8e6b8;
+    display: flex; flex-direction: column; align-items: center; min-width: 64px;
+  }
+  .playerChip.active {
+    border-color: #ffd166; box-shadow: 0 0 12px rgba(255, 209, 102, 0.5);
+    background: #2a3a1c;
+  }
+  .playerChip.out { opacity: 0.35; text-decoration: line-through; }
+  .playerChip .name { font-size: 11px; color: #9fbfa8; }
+  .playerChip .pts { font-size: 16px; color: #ffd166; }
+
+  #mouth {
+    width: min(94vw, 420px); background: #142a1c;
+    border: 3px solid #3a6a4a; border-radius: 20px;
+    padding: 14px 10px; display: flex; flex-direction: column; gap: 10px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .row { display: flex; justify-content: space-between; gap: 4px; }
+  .tooth {
+    flex: 1; height: 54px; background: #fffdf5; border: 2px solid #c8b89a;
+    border-radius: 6px 6px 14px 14px; cursor: pointer;
+    font-size: 20px; font-weight: 900; color: #1a3a22;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .row.bot .tooth { border-radius: 14px 14px 6px 6px; }
+  .tooth:active { transform: scale(0.93); }
+  .tooth.cured { background: #a8f0c0; border-color: #2eb85c; }
+  .tooth.broken {
+    background: #ff3c3c; border-color: #8a1a1a; color: #fff;
+    animation: toothShake 0.4s;
+  }
+  @keyframes toothShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .tooth:disabled { cursor: default; }
+
+  #status { margin: 10px 0 8px; font-size: 14px; color: #9fbfa8; text-align: center; min-height: 22px; padding: 0 8px; }
+  #status b { color: #ffd166; }
+
+  #buttons { display: flex; gap: 8px; }
+  .btn {
+    background: #223c2c; color: #e8f5ec; border: 1.5px solid #3a6a4a;
+    border-radius: 10px; padding: 12px 16px; font-size: 13px; font-weight: 800;
+    cursor: pointer;
+  }
+  .btn.primary { background: linear-gradient(135deg, #2eb85c, #1a7a3a); border: none; color: #fff; }
+  .btn:active { transform: scale(0.95); }
+  .btn:disabled { opacity: 0.4; }
+
+  #lohOverlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(120, 0, 0, 0.55);
+    display: none; align-items: center; justify-content: center;
+    flex-direction: column; pointer-events: none;
+  }
+  #lohOverlay.show { display: flex; animation: lohAppear 0.35s cubic-bezier(.17,.89,.32,1.49); }
+  #lohText {
+    font-size: clamp(60px, 20vw, 130px); font-weight: 900; color: #ff2222;
+    text-shadow: 0 0 30px #ff0000, 4px 4px 0 #000, -4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000;
+    letter-spacing: 6px;
+    animation: lohPulse 0.5s infinite alternate;
+    text-align: center; line-height: 1;
+  }
+  #lohPhrase {
+    font-size: 22px; color: #fff; margin-top: 8px; font-weight: 900;
+    text-shadow: 0 2px 6px #000; max-width: 90vw; text-align: center;
+  }
+  #lohSub { font-size: 15px; color: #ffd6d6; margin-top: 10px; font-weight: 700; text-shadow: 0 2px 4px #000; text-align: center; }
+  @keyframes lohAppear {
+    0% { transform: scale(0.2) rotate(-10deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  @keyframes lohPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
+
+  body.shake { animation: bodyShake 0.45s; }
+  @keyframes bodyShake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-8px, 4px); }
+    40% { transform: translate(8px, -4px); }
+    60% { transform: translate(-6px, -3px); }
+    80% { transform: translate(6px, 3px); }
+  }
+
+  .popPhrase {
+    position: fixed; z-index: 300; pointer-events: none;
+    font-weight: 900; font-size: 16px; color: #7dff9b;
+    text-shadow: 0 2px 6px #000;
+    animation: popUp 1s ease-out forwards;
+  }
+  @keyframes popUp {
+    0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+    15% { transform: translate(-50%, -10px) scale(1.1); opacity: 1; }
+    100% { transform: translate(-50%, -70px) scale(1); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🐊 КРОКОДИЛ ГЕНА: РУЛЕТКА</h1>
+
+<div id="settings">
+  <div class="settingBox">
+    <span class="label">Больных:</span>
+    <button type="button" class="stepBtn" id="badMinus">−</button>
+    <span class="stepVal bad" id="badValue">1</span>
+    <button type="button" class="stepBtn" id="badPlus">+</button>
+  </div>
+  <div class="settingBox">
+    <span class="label">Игроков:</span>
+    <button type="button" class="stepBtn" id="plMinus">−</button>
+    <span class="stepVal" id="plValue">1</span>
+    <button type="button" class="stepBtn" id="plPlus">+</button>
+  </div>
+</div>
+
+<div id="playersBar"></div>
+
+<div id="mouth">
+  <div class="row top" id="topRow"></div>
+  <div class="row bot" id="botRow"></div>
+</div>
+
+<div id="status">Тапни зуб. Здоровый — +1. Больной — <b>ЛОХ!</b></div>
+
+<div id="buttons">
+  <button type="button" class="btn" id="newBtn">🔄 Новая игра</button>
+  <button type="button" class="btn primary" id="cashBtn">💰 Забрать очки</button>
+</div>
+
+<div id="lohOverlay">
+  <div id="lohText">ЛОХ!</div>
+  <div id="lohPhrase"></div>
+  <div id="lohSub"></div>
+</div>
+
+<script>
+var TEETH_COUNT = 12;
+var teeth = [];
+var badTeeth = [];
+var gameState = 'playing';
+var badCount = 1;
+var playerCount = 1;
+var players = [];
+var currentPlayerIdx = 0;
+var safeClickedByCurrent = 0;
+var best = 0;
+try { best = parseInt(localStorage.getItem('croc_best_v5') || '0'); } catch(e) {}
+
+// Большие надписи при ошибке — новые варианты
+var BIG_WORDS = [
+  'ЛОХ!', 'ФУФЛО!', 'СЛИВ!', 'ПРОФУКАЛ!', 'ПРОДУЛ!', 'КРИНЖ!',
+  'ПОЗОР!', 'АУТ!', 'НУБ!', 'ДНИЩЕ!', 'ФЕЙЛ!', 'СЛАБАК!',
+  'ЗЕРО!', 'ПРОВАЛ!', 'ПРОСРАЛ!', 'ОБЛАЖАЛСЯ!', 'НЕ СМОГ!',
+  'МИМО!', 'ВСЁ!', 'КОНЕЦ!', 'ПРОФУКАНО!', 'ОБОСРАЛСЯ!',
+  'ПОПАЛСЯ!', 'СЪЕЛ!', 'НЕ ТОТ!', 'ОПА!', 'БУМ!', 'ХРУСТЬ!'
+];
+
+var LOH_PHRASES = [
+  'Ахахахах, попался!', 'Руки-крюки!', 'Гена доволен 🐊', 'Не судьба!',
+  'Мимо кассы!', 'Зубная фея в шоке', 'Слабенько!', 'Ты вообще думал?',
+  'Больной зуб — больной выбор', 'Крокодил 1 : 0 Ты', 'Следующий раз повезёт... или нет',
+  'Ну ты и лох!', 'Позорище!', 'Мама тебе не говорила?', 'Дно пробито',
+  'С нулём по жизни', 'Гена смеётся над тобой', 'Ты не зуб, ты — кнопка',
+  'Учись, салага!', 'Всё, приехали', 'Даже стыдно за тебя', 'Слабоумие и отвага',
+  'Гена: «Ну ты и...»', 'Провал года', 'Ты просто не умеешь это готовить',
+  'Илья опять проиграл 💀', 'Илья, ты чего?', 'Ильюха, не позорься!',
+  'Илье срочно нужна пересдача', 'Классика Ильи — больной зуб',
+  'Илья, даже Гена в шоке', 'Илья думал, что умный...', 'Опять Илья? Серьёзно?',
+  'Илья, ты рождён для провала', 'Ну Илья, ну ты даёшь!',
+  'Илья — чемпион по больным зубам', 'Илья, ты не перепутал кнопки?',
+  'Илья, завязывай с рулеткой', 'Илья: 0, Гена: 1', 'Илья, ну кто так делает?',
+  'Илья, ты вообще смотрел?', 'Ильюха, ты чего такой?', 'Илья, может, в шашки?',
+  'Илья, это не твой день', 'Илья, бог простит, Гена — нет',
+  'Гена уже точит вилку', 'Смерть от передозировки зубов', 'Патологоанатом доволен',
+  'Ты умер, но не сдавайся', 'Гроб уже заказан', 'Реанимация не поможет',
+  'Скорбь и соболезнования', 'Ты стал кормом для крокодила',
+  'Зубная паста не спасёт', 'Крокодил отпразднует твой уход',
+  'Прощай, жестокий мир', 'Ты теперь в раю зубной феи',
+  'Твой череп украсит полку Гены', 'Смерть — это не конец, а перезагрузка',
+  'Ты был хорошим человеком... наверное', 'Гена поставил тебе дизлайк',
+  'Даже тараканы тебя не спасут', 'Ты стал частью пищевой цепочки',
+  'Твоя мама будет плакать', 'Твой ангел-хранитель уволился',
+  'Ты проиграл даже крокодилу', 'Смерть от смеха? Нет, от зубов',
+  'Гена уже вызвал такси до морга', 'Надгробие в форме зуба',
+  'Твой крест — больной зуб', 'Ты ушёл красиво, но глупо',
+  'Ты был легендой... плохой', 'Смерть — это просто смена ника',
+  'Гена: «Спасибо за ужин»', 'Твой финал достоин сериала',
+  'Ты проиграл, но не сдался (нет)', 'Крокодил-каннибал 1 : 0 Ты',
+  'Смерть от больного зуба — это стильно', 'Ты стал мемом',
+  'Твоя карма заждалась', 'Ты ушёл в лучший мир (для Гены)',
+  'Теперь ты — призрак с больным зубом', 'Гена аплодирует стоя'
+];
+
+var OK_PHRASES = [
+  '+1!', 'Так держать!', 'Идём!', 'Хорош!', 'Дальше!', 'Молодец!',
+  'Красавчик!', 'Ещё один!', 'Гена нервничает', 'Неплохо!', 'Жми!',
+  'Ты в ударе!', 'Огонь!', 'Есть!', 'Круто!', 'В точку!',
+  'Продолжай!', 'Не останавливайся!', 'Вот это да!', 'Мастер!',
+  'Гена кусает локти', 'Ты почти победил!', 'Ещё чуть-чуть!', 'Ух!',
+  'Великолепно!', 'Идеально!', 'Мощно!', 'Настоящий герой!',
+  'Ты непобедим!', 'Гена в панике!', 'Ещё раз!', 'Красава!',
+  'Так и надо!', 'Гениально!', 'Топ!', 'Вперёд!', 'Смело!',
+  'Нагло!', 'В яблочко!', 'Как по маслу!', 'Шикарно!', 'Легенда!',
+  'Ты лучший!', 'Зуб даю!', 'Вот это поворот!', 'Улёт!', 'Космос!',
+  'С ума сойти!', 'Вау!'
+];
+
+var topRow = document.getElementById('topRow');
+var botRow = document.getElementById('botRow');
+var badValueEl = document.getElementById('badValue');
+var plValueEl = document.getElementById('plValue');
+var badMinus = document.getElementById('badMinus');
+var badPlus = document.getElementById('badPlus');
+var plMinus = document.getElementById('plMinus');
+var plPlus = document.getElementById('plPlus');
+var playersBar = document.getElementById('playersBar');
+
+function updateControls() {
+  badValueEl.textContent = badCount;
+  badMinus.disabled = badCount <= 1;
+  badPlus.disabled = badCount >= 11;
+  plValueEl.textContent = playerCount;
+  plMinus.disabled = playerCount <= 1;
+  plPlus.disabled = playerCount >= 4;
+}
+
+function renderPlayersBar() {
+  playersBar.innerHTML = '';
+  if (playerCount === 1) return;
+  for (var i = 0; i < players.length; i++) {
+    var p = players[i];
+    var chip = document.createElement('div');
+    chip.className = 'playerChip' + (i === currentPlayerIdx && gameState === 'playing' ? ' active' : '') + (p.out ? ' out' : '');
+    chip.innerHTML = '<div class="name">' + p.name + '</div><div class="pts">' + p.score + '</div>';
+    playersBar.appendChild(chip);
+  }
+}
+
+function initPlayers() {
+  players = [];
+  for (var i = 0; i < playerCount; i++) {
+    players.push({ name: 'Игрок ' + (i + 1), score: 0, out: false });
+  }
+  currentPlayerIdx = 0;
+  safeClickedByCurrent = 0;
+}
+
+function buildTeeth() {
+  topRow.innerHTML = '';
+  botRow.innerHTML = '';
+  teeth = [];
+  for (var i = 0; i < TEETH_COUNT; i++) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tooth';
+    btn.textContent = '';
+    btn.dataset.idx = i;
+    btn.addEventListener('click', onToothClick);
+    if (i % 2 === 0) topRow.appendChild(btn);
+    else botRow.appendChild(btn);
+    teeth.push({ el: btn, state: 'healthy' });
+  }
+}
+
+function pickBad() {
+  badTeeth = [];
+  var indices = [];
+  for (var i = 0; i < TEETH_COUNT; i++) indices.push(i);
+  for (var i = indices.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = indices[i]; indices[i] = indices[j]; indices[j] = tmp;
+  }
+  for (var i = 0; i < badCount; i++) badTeeth.push(indices[i]);
+}
+
+function resetRound() {
+  gameState = 'playing';
+  initPlayers();
+  document.getElementById('cashBtn').disabled = false;
+  buildTeeth();
+  pickBad();
+  updateControls();
+  renderPlayersBar();
+  updateStatusText();
+}
+
+function updateStatusText() {
+  var el = document.getElementById('status');
+  if (gameState === 'over') { el.innerHTML = 'Игра окончена'; return; }
+  if (playerCount === 1) {
+    el.innerHTML = 'Тапни зуб. Больных: <b>' + badCount + '</b>. Осторожно!';
+  } else {
+    var cur = players[currentPlayerIdx];
+    el.innerHTML = 'Ход: <b>' + cur.name + '</b>. Очки: ' + cur.score + '. Больных: <b>' + badCount + '</b>';
+  }
+}
+
+function popPhrase(text) {
+  var el = document.createElement('div');
+  el.className = 'popPhrase';
+  el.textContent = text;
+  el.style.left = '50%';
+  el.style.top = '50%';
+  document.body.appendChild(el);
+  setTimeout(function() { el.remove(); }, 1000);
+}
+
+function nextPlayer() {
+  var tries = 0;
+  do {
+    currentPlayerIdx = (currentPlayerIdx + 1) % playerCount;
+    tries++;
+  } while (players[currentPlayerIdx].out && tries < playerCount);
+  safeClickedByCurrent = 0;
+  updateStatusText();
+  renderPlayersBar();
+}
+
+function onToothClick(e) {
+  if (gameState !== 'playing') return;
+  var idx = parseInt(e.currentTarget.dataset.idx);
+  var t = teeth[idx];
+  if (!t || t.state !== 'healthy') return;
+
+  var cur = players[currentPlayerIdx];
+
+  if (badTeeth.indexOf(idx) !== -1) {
+    t.state = 'broken';
+    t.el.classList.add('broken');
+    t.el.textContent = '✗';
+    cur.out = true;
+    document.getElementById('cashBtn').disabled = true;
+    showLoh(cur.name);
+    disableAll();
+
+    if (playerCount === 1) {
+      gameState = 'over';
+      if (cur.score > best) {
+        best = cur.score;
+        try { localStorage.setItem('croc_best_v5', best); } catch(e) {}
+      }
+      return;
+    }
+
+    var alive = players.filter(function(p) { return !p.out; });
+    if (alive.length <= 1) {
+      gameState = 'over';
+      var winner = alive[0] || players.slice().sort(function(a,b){ return b.score - a.score; })[0];
+      if (winner) {
+        document.getElementById('status').innerHTML =
+          '🏆 Победитель: <b>' + winner.name + '</b> (' + winner.score + ' очков)';
+      }
+      if (winner && winner.name.indexOf('Илья') !== -1) {
+        document.getElementById('status').innerHTML =
+          '🏆 <b>Илья выиграл!</b> Неожиданно! (' + winner.score + ' очков)';
+      }
+      if (winner && winner.score > best) {
+        best = winner.score;
+        try { localStorage.setItem('croc_best_v5', best); } catch(e) {}
+      }
+      renderPlayersBar();
+    } else {
+      nextPlayer();
+    }
+  } else {
+    t.state = 'cured';
+    t.el.classList.add('cured');
+    t.el.textContent = '✓';
+    cur.score++;
+    safeClickedByCurrent++;
+    popPhrase(OK_PHRASES[Math.floor(Math.random() * OK_PHRASES.length)]);
+
+    if (safeClickedByCurrent % 3 === 0 && badTeeth.length < TEETH_COUNT - 1) {
+      var healthy = [];
+      for (var j = 0; j < TEETH_COUNT; j++) {
+        if (teeth[j].state === 'healthy' && badTeeth.indexOf(j) === -1) healthy.push(j);
+      }
+      if (healthy.length > 0) {
+        badTeeth.push(healthy[Math.floor(Math.random() * healthy.length)]);
+      }
+    }
+
+    var healthyLeft = 0;
+    for (var j = 0; j < TEETH_COUNT; j++) {
+      if (teeth[j].state === 'healthy' && badTeeth.indexOf(j) === -1) healthyLeft++;
+    }
+    if (healthyLeft === 0) {
+      gameState = 'over';
+      var winner = players.slice().sort(function(a,b){ return b.score - a.score; })[0];
+      document.getElementById('status').innerHTML =
+        '🏆 Победитель: <b>' + winner.name + '</b> (' + winner.score + ' очков)';
+      if (winner.score > best) {
+        best = winner.score;
+        try { localStorage.setItem('croc_best_v5', best); } catch(e) {}
+      }
+      disableAll();
+      renderPlayersBar();
+      return;
+    }
+
+    if (playerCount > 1) nextPlayer();
+    else updateStatusText();
+  }
+}
+
+function disableAll() {
+  for (var i = 0; i < teeth.length; i++) {
+    if (teeth[i].state === 'healthy') teeth[i].el.disabled = true;
+  }
+}
+
+function showLoh(playerName) {
+  var overlay = document.getElementById('lohOverlay');
+  var big = BIG_WORDS[Math.floor(Math.random() * BIG_WORDS.length)];
+  var phrase = LOH_PHRASES[Math.floor(Math.random() * LOH_PHRASES.length)];
+  if (playerName && playerName.indexOf('Илья') !== -1 && Math.random() < 0.5) {
+    var ilyaPhrases = LOH_PHRASES.filter(function(p) { return p.indexOf('Илья') !== -1; });
+    phrase = ilyaPhrases[Math.floor(Math.random() * ilyaPhrases.length)];
+  }
+  document.getElementById('lohText').textContent = big;
+  document.getElementById('lohPhrase').textContent = phrase;
+  document.getElementById('lohSub').textContent = playerName
+    ? playerName + ' — ' + big + ' Гена захлопнул пасть 💀'
+    : 'Гена захлопнул пасть 💀';
+  overlay.classList.add('show');
+  document.body.classList.add('shake');
+  setTimeout(function() { document.body.classList.remove('shake'); }, 500);
+  setTimeout(function() {
+    overlay.classList.remove('show');
+    if (gameState === 'playing') {
+      updateStatusText();
+      renderPlayersBar();
+    }
+  }, 1500);
+}
+
+function cashOut() {
+  if (gameState !== 'playing') return;
+  gameState = 'over';
+  var cur = players[currentPlayerIdx];
+  if (cur && cur.score > best) {
+    best = cur.score;
+    try { localStorage.setItem('croc_best_v5', best); } catch(e) {}
+  }
+  document.getElementById('cashBtn').disabled = true;
+  document.getElementById('status').innerHTML = '💰 <b>Очки забраны!</b> Ты успел остановиться.';
+  disableAll();
+}
+
+document.getElementById('newBtn').addEventListener('click', function() { resetRound(); });
+document.getElementById('cashBtn').addEventListener('click', function() { cashOut(); });
+badMinus.addEventListener('click', function() { if (badCount > 1) { badCount--; updateControls(); resetRound(); } });
+badPlus.addEventListener('click', function() { if (badCount < 11) { badCount++; updateControls(); resetRound(); } });
+plMinus.addEventListener('click', function() { if (playerCount > 1) { playerCount--; updateControls(); resetRound(); } });
+plPlus.addEventListener('click', function() { if (playerCount < 4) { playerCount++; updateControls(); resetRound(); } });
+
+updateControls();
+resetRound();
+</script>
+</body>
+</html>
